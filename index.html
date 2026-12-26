@@ -29,7 +29,11 @@ input::placeholder{color:#bae6fd}
 .muted{color:#bae6fd;font-size:14px;text-align:center}
 h3{margin:0 0 10px}
 </style>
-</head>
+<!-- muse-bg --><style>
+body{background:linear-gradient(160deg,#0c4a6e,#0369a1) !important;background-attachment:fixed !important;position:relative;--bgx:0px;--bgy:0px}
+body::before{content:"";position:fixed;inset:-25%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 15% 20%,#7dd3fc66,transparent 35%),radial-gradient(circle at 85% 15%,#7dd3fc44,transparent 30%),radial-gradient(circle at 80% 90%,#7dd3fc55,transparent 35%),radial-gradient(circle at 10% 85%,#7dd3fc3d,transparent 30%);transform:translate3d(var(--bgx),var(--bgy),0);will-change:transform}
+body::after{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1px);background-size:26px 26px;opacity:.4;transform:translate3d(calc(var(--bgx)*.5),calc(var(--bgy)*.5),0);will-change:transform}
+</style></head>
 <body>
 <main>
 <h1>🌤️ Weather</h1>
@@ -113,5 +117,13 @@ $('city').onkeydown=e=>{if(e.key==='Enter')$('go').onclick()};
 // Auto-detect location as soon as the app opens — no typing needed.
 locate();
 </script>
-</body>
+<!-- muse-bg-js --><script>
+(function(){let tx=0,ty=0,cx=0,cy=0;
+function target(){const max=Math.max(document.documentElement.scrollHeight-innerHeight,1);const p=scrollY/max;ty=-p*160;tx=Math.sin(p*Math.PI*2)*60}
+addEventListener('scroll',target,{passive:true});
+addEventListener('touchmove',e=>{const t=e.touches[0];tx=(t.clientX/innerWidth-.5)*90;ty=(t.clientY/innerHeight-.5)*90},{passive:true});
+addEventListener('mousemove',e=>{tx=(e.clientX/innerWidth-.5)*70;ty=(e.clientY/innerHeight-.5)*70});
+(function loop(){cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;document.body.style.setProperty('--bgx',cx.toFixed(1)+'px');document.body.style.setProperty('--bgy',cy.toFixed(1)+'px');requestAnimationFrame(loop)})();
+target();})();
+</script></body>
 </html>
