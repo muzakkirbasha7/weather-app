@@ -1,14 +1,15 @@
 # 🌤️ Weather App
 
-Check live weather for any city using the free Open-Meteo API.
+Your local weather, automatically from your location — no need to type a city.
 
 **Live demo:** https://muzakkirbasha7.github.io/weather-app/
 
 ## Features
-- Search any city worldwide
-- Temperature, humidity, wind, high/low
-- Optional local weather via location
-- No API key or sign-up needed
+- Auto-detects your location when the app opens (with your permission)
+- Shows your city name, temperature, feels-like, humidity, wind and rain chance
+- Today's high/low and a 7-day forecast
+- Optional search for any other city
+- Free Open-Meteo API, no sign-up or API key
 
 ## Tech
-HTML, CSS and JavaScript. Runs fully in the browser, mobile friendly.
+HTML, CSS and JavaScript with the browser Geolocation API. Mobile friendly.

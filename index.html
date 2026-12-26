@@ -1,5 +1,117 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>🌤️ Weather App</title><style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#0f172a,#1e293b);color:#e2e8f0;min-height:100vh;padding:20px}main{max-width:640px;margin:0 auto}h1{text-align:center;margin:8px 0 4px}.sub{text-align:center;color:#94a3b8;margin:0 0 20px}.card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:18px;margin-bottom:14px}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:#0f172a;color:#e2e8f0;font-size:16px;margin:6px 0}button{background:#38bdf8;color:#082f49;border:0;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer;font-size:15px}button.ghost{background:rgba(255,255,255,.12);color:#e2e8f0}button:active{transform:scale(.98)}.row{display:flex;gap:10px}.row>*{flex:1}.big{font-size:52px;font-weight:800;text-align:center;margin:10px 0}.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}.done{text-decoration:line-through;color:#64748b}.muted{color:#94a3b8;font-size:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:rgba(255,255,255,.06);border-radius:12px;padding:14px;text-align:center}.stat b{font-size:26px;display:block}label{font-size:14px;color:#94a3b8}</style></head><body><main><h1>🌤️ Weather App</h1><p class="sub">Live weather for any city, no sign-up.</p><div class="card"><div class="row"><input id="city" placeholder="Search city, e.g. Mumbai" style="flex:3"><button id="go">Search</button></div><p class="muted" id="msg">Tip: allow location for your local weather.</p><div id="result"></div></div></main><script>const codes={0:'Clear sky ☀️',1:'Mostly clear 🌤️',2:'Partly cloudy ⛅',3:'Overcast ☁️',45:'Fog 🌫️',51:'Light drizzle 🌦️',61:'Rain 🌧️',63:'Rain 🌧️',65:'Heavy rain 🌧️',71:'Snow ❄️',80:'Showers 🌦️',95:'Thunderstorm ⛈️'};
-async function show(lat,lon,name){msg.textContent='Loading...';let r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto');let d=await r.json();msg.textContent='';result.innerHTML='<div class="big">'+Math.round(d.current.temperature_2m)+'°C</div><p class="sub">'+name+' · '+(codes[d.current.weather_code]||'Weather')+'</p><div class="grid"><div class="stat"><b>'+d.current.relative_humidity_2m+'%</b>Humidity</div><div class="stat"><b>'+Math.round(d.current.wind_speed_10m)+' km/h</b>Wind</div><div class="stat"><b>'+Math.round(d.daily.temperature_2m_max[0])+'°</b>Today high</div><div class="stat"><b>'+Math.round(d.daily.temperature_2m_min[0])+'°</b>Today low</div></div>'}
-go.onclick=async()=>{let q=city.value.trim();if(!q)return;msg.textContent='Searching...';let r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1');let d=await r.json();if(!d.results){msg.textContent='City not found.';return}let c=d.results[0];show(c.latitude,c.longitude,c.name+', '+c.country)};
-city.onkeydown=e=>{if(e.key==='Enter')go.onclick()};
-if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>show(p.coords.latitude,p.coords.longitude,'Your location'),()=>{});</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weather — Your Local Weather</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(160deg,#0c4a6e,#075985 55%,#0ea5e9);color:#f0f9ff;min-height:100vh;padding:20px}
+main{max-width:640px;margin:0 auto}
+h1{text-align:center;margin:8px 0 4px}
+.sub{text-align:center;color:#bae6fd;margin:0 0 20px}
+.card{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:18px;padding:20px;margin-bottom:14px}
+.big{font-size:64px;font-weight:800;text-align:center;margin:6px 0}
+.place{text-align:center;font-size:18px;font-weight:600}
+.cond{text-align:center;color:#e0f2fe;margin:4px 0 14px;font-size:17px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:rgba(255,255,255,.12);border-radius:12px;padding:14px;text-align:center}
+.stat b{font-size:24px;display:block}
+.stat span{color:#bae6fd;font-size:13px}
+button{background:#fff;color:#075985;border:0;padding:13px 18px;border-radius:12px;font-weight:700;cursor:pointer;font-size:15px;width:100%}
+button:active{transform:scale(.98)}
+button.ghost{background:rgba(255,255,255,.18);color:#fff;width:auto}
+.row{display:flex;gap:10px}
+input{flex:3;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-size:16px}
+input::placeholder{color:#bae6fd}
+.day{display:flex;justify-content:space-between;gap:8px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.15)}
+.day:last-child{border-bottom:0}
+.muted{color:#bae6fd;font-size:14px;text-align:center}
+h3{margin:0 0 10px}
+</style>
+</head>
+<body>
+<main>
+<h1>🌤️ Weather</h1>
+<p class="sub">Your local weather, automatically from your location.</p>
+<div class="card">
+  <div class="place" id="place">Finding your location…</div>
+  <div class="big" id="temp">--°</div>
+  <div class="cond" id="cond">Please allow location access when asked.</div>
+  <div class="grid">
+    <div class="stat"><b id="feels">--</b><span>Feels like</span></div>
+    <div class="stat"><b id="hum">--</b><span>Humidity</span></div>
+    <div class="stat"><b id="wind">--</b><span>Wind</span></div>
+    <div class="stat"><b id="rain">--</b><span>Rain chance</span></div>
+    <div class="stat"><b id="high">--</b><span>Today high</span></div>
+    <div class="stat"><b id="low">--</b><span>Today low</span></div>
+  </div>
+  <p class="muted" id="updated"></p>
+  <button id="locate">📍 Use My Location</button>
+</div>
+<div class="card">
+  <h3>Next 7 days</h3>
+  <div id="days"><p class="muted">Forecast will appear here.</p></div>
+</div>
+<div class="card">
+  <h3>Or search another city</h3>
+  <div class="row">
+    <input id="city" placeholder="e.g. Mumbai">
+    <button id="go" class="ghost">Search</button>
+  </div>
+</div>
+</main>
+<script>
+const codes={0:'Clear sky ☀️',1:'Mostly clear 🌤️',2:'Partly cloudy ⛅',3:'Overcast ☁️',45:'Fog 🌫️',48:'Fog 🌫️',51:'Light drizzle 🌦️',53:'Drizzle 🌦️',55:'Drizzle 🌦️',61:'Light rain 🌧️',63:'Rain 🌧️',65:'Heavy rain 🌧️',71:'Light snow ❄️',73:'Snow ❄️',75:'Heavy snow ❄️',80:'Rain showers 🌦️',81:'Rain showers 🌦️',82:'Heavy showers 🌧️',95:'Thunderstorm ⛈️',96:'Thunderstorm with hail ⛈️',99:'Thunderstorm with hail ⛈️'};
+const $=id=>document.getElementById(id);
+async function placeName(lat,lon){
+  try{
+    const r=await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+lat+'&longitude='+lon+'&localityLanguage=en');
+    const d=await r.json();
+    return [d.city||d.locality,d.principalSubdivision,d.countryName].filter(Boolean).join(', ')||'Your location';
+  }catch(e){return 'Your location'}
+}
+async function show(lat,lon,label){
+  $('place').textContent=label||'Loading weather…';
+  const url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=7';
+  const d=await (await fetch(url)).json();
+  if(!label) $('place').textContent=await placeName(lat,lon);
+  $('temp').textContent=Math.round(d.current.temperature_2m)+'°C';
+  $('cond').textContent=codes[d.current.weather_code]||'Weather';
+  $('feels').textContent=Math.round(d.current.apparent_temperature)+'°C';
+  $('hum').textContent=d.current.relative_humidity_2m+'%';
+  $('wind').textContent=Math.round(d.current.wind_speed_10m)+' km/h';
+  $('rain').textContent=(d.daily.precipitation_probability_max[0]??'--')+'%';
+  $('high').textContent=Math.round(d.daily.temperature_2m_max[0])+'°C';
+  $('low').textContent=Math.round(d.daily.temperature_2m_min[0])+'°C';
+  $('updated').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+  $('days').innerHTML=d.daily.time.map((t,i)=>{
+    const day=i===0?'Today':new Date(t+'T12:00').toLocaleDateString([], {weekday:'short',day:'numeric',month:'short'});
+    return '<div class="day"><span>'+day+'</span><span>'+(codes[d.daily.weather_code[i]]||'')+'</span><b>'+Math.round(d.daily.temperature_2m_min[i])+'° / '+Math.round(d.daily.temperature_2m_max[i])+'°</b></div>';
+  }).join('');
+}
+function locate(){
+  if(!navigator.geolocation){$('place').textContent='Location not supported';$('cond').textContent='Search a city below.';return}
+  $('place').textContent='Finding your location…';
+  $('cond').textContent='Please allow location access when asked.';
+  navigator.geolocation.getCurrentPosition(
+    p=>show(p.coords.latitude,p.coords.longitude),
+    ()=>{$('place').textContent='Location access denied';$('cond').textContent='Allow location in browser settings, or search a city below.'},
+    {timeout:10000}
+  );
+}
+$('locate').onclick=locate;
+$('go').onclick=async()=>{
+  const q=$('city').value.trim(); if(!q)return;
+  $('place').textContent='Searching…';
+  const d=await (await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1')).json();
+  if(!d.results){$('place').textContent='City not found';$('cond').textContent='Try another spelling.';return}
+  const c=d.results[0];
+  show(c.latitude,c.longitude,c.name+', '+c.country);
+};
+$('city').onkeydown=e=>{if(e.key==='Enter')$('go').onclick()};
+// Auto-detect location as soon as the app opens — no typing needed.
+locate();
+</script>
+</body>
+</html>
